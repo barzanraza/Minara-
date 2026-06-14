@@ -1,0 +1,6 @@
+{
+  "name": "Minara منارة",
+  "description": "Organize and track daily Islamic Azkars offline, with real-time reminders, cloud-sync, Kurdish/Arabic/English support, and secure biometric authentication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

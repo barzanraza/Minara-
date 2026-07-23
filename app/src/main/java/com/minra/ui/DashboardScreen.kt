@@ -64,14 +64,15 @@ fun DashboardScreen(
     val t: (String) -> String = { token -> Localization.translate(currentLang, token) }
 
     // Layout Root
-    Row(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
-        // TAB-SELECTORS: Left side NavigationRail for Tablet/Expanded Screen
+    Box(modifier = modifier.fillMaxSize()) {
+        ModernBackground()
+
+        Row(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            // TAB-SELECTORS: Left side NavigationRail for Tablet/Expanded Screen
         if (isExpandedScreen) {
-            val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val isDark = when(viewModel.themeMode.collectAsState().value) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
             val railItemColors = NavigationRailItemDefaults.colors(
                 selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                 unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
@@ -138,7 +139,7 @@ fun DashboardScreen(
             bottomBar = {
                 // Adaptive Bottom navigation for Compact Screens/Phones
                 if (!isExpandedScreen) {
-                    val isDarkNav = androidx.compose.foundation.isSystemInDarkTheme()
+                    val isDarkNav = when(viewModel.themeMode.collectAsState().value) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
                     val navBarItemColors = NavigationBarItemDefaults.colors(
                         selectedIconColor = MaterialTheme.colorScheme.onPrimary,
                         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -249,6 +250,7 @@ fun DashboardScreen(
             }
         }
     }
+    } // End of Box
 
     // New/Add custom items Dialogue
     if (showAddDialog) {
@@ -269,7 +271,7 @@ fun DashboardScreen(
 
 @Composable
 fun HeaderSection(lang: String, appTitle: String, viewModel: AzkarViewModel) {
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val isDark = when(viewModel.themeMode.collectAsState().value) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
     val brushColor = if (isDark) {
         Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.tertiary))
     } else {
@@ -589,7 +591,7 @@ fun CloudSyncTab(
                 }
             }
             is SyncUiState.Success -> {
-                val isDarkCard = androidx.compose.foundation.isSystemInDarkTheme()
+                val isDarkCard = when(viewModel.themeMode.collectAsState().value) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = if (isDarkCard) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
@@ -659,7 +661,7 @@ fun CloudSyncTab(
                 }
             }
             is SyncUiState.Error -> {
-                val isDarkCard = androidx.compose.foundation.isSystemInDarkTheme()
+                val isDarkCard = when(viewModel.themeMode.collectAsState().value) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
                 Card(
                     colors = CardDefaults.cardColors(
                         containerColor = if (isDarkCard) Color(0x28FF0000) else MaterialTheme.colorScheme.errorContainer
@@ -723,40 +725,11 @@ fun SettingsTab(
 
         // Language Select card
         item {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                ),
-                shape = RoundedCornerShape(16.dp),
-                border = BorderStroke(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(t("settings_lang"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.height(8.dp))
-
-                    listOf("ku" to "Kurdî (Sorani)", "ar" to "العربية (Arabic)", "en" to "English").forEach { (code, label) ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { viewModel.changeLanguage(code) }
-                                .padding(vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            RadioButton(
-                                selected = lang == code,
-                                onClick = { viewModel.changeLanguage(code) },
-                                modifier = Modifier.testTag("lang_radio_$code")
-                            )
-                            Spacer(Modifier.width(12.dp))
-                            Text(label, fontWeight = FontWeight.Medium)
-                        }
-                    }
-                }
-            }
+            LanguageSelectionCard(
+                currentLang = lang,
+                onLanguageChange = { viewModel.changeLanguage(it) },
+                title = t("settings_lang")
+            )
         }
 
         // Theme Select card
@@ -1119,20 +1092,23 @@ fun AzkarCard(
     val isCompleted = azkar.currentCount >= azkar.targetCount
 
     val bgModifier = if (isCompleted) {
-        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
     } else {
         MaterialTheme.colorScheme.surface
     }
 
     val cardBorderColor = if (isCompleted) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
     } else {
-        MaterialTheme.colorScheme.outlineVariant
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f)
     }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = bgModifier),
         shape = RoundedCornerShape(20.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isCompleted) 0.dp else 4.dp
+        ),
         border = BorderStroke(
             width = 1.dp,
             color = cardBorderColor
@@ -1295,7 +1271,7 @@ fun AzkarCard(
             }
 
             // English translation display (if available)
-            val showEnglish = azkar.textEn.isNotEmpty() || azkar.translationEn.isNotEmpty()
+            val showEnglish = azkar.translationEn.isNotEmpty()
             if (showEnglish) {
                 Spacer(Modifier.height(8.dp))
                 Row(
@@ -1321,26 +1297,14 @@ fun AzkarCard(
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        if (azkar.textEn.isNotEmpty()) {
-                            Text(
-                                text = azkar.textEn,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = FontWeight.Normal,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f)
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-                        if (azkar.translationEn.isNotEmpty() && azkar.translationEn != azkar.textEn) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = azkar.translationEn,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-                                ),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                        Text(
+                            text = azkar.translationEn,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                                fontWeight = FontWeight.Medium
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
@@ -1571,16 +1535,6 @@ fun AddEditAzkarDialog(
                         .testTag("input_text_ku")
                 )
 
-                // Input field for English Translation
-                OutlinedTextField(
-                    value = textEn,
-                    onValueChange = { textEn = it },
-                    label = { Text(t("dialog_text_en")) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("input_text_en")
-                )
-
                 // Target Counter selector
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1669,4 +1623,47 @@ private fun showTimePicker(context: Context, currentTime: String, onTimeSelected
         minute,
         true
     ).show()
+}
+
+@Composable
+fun LanguageSelectionCard(
+    currentLang: String,
+    onLanguageChange: (String) -> Unit,
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        shape = RoundedCornerShape(16.dp),
+        border = BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant
+        ),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(8.dp))
+
+            listOf("ku" to "Kurdî (Sorani)", "ar" to "العربية (Arabic)", "en" to "English").forEach { (code, label) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onLanguageChange(code) }
+                        .padding(vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RadioButton(
+                        selected = currentLang == code,
+                        onClick = { onLanguageChange(code) },
+                        modifier = Modifier.testTag("lang_radio_$code")
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(label, fontWeight = FontWeight.Medium)
+                }
+            }
+        }
+    }
 }

@@ -54,7 +54,8 @@ fun DevotionTab(
 ) {
     val haptic = LocalHapticFeedback.current
     val currentLang by viewModel.currentLanguage.collectAsState()
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val themeMode by viewModel.themeMode.collectAsState()
+    val isDark = when(themeMode) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
 
     // Sub-tab selection: "quran", "ai", "names", "feedback"
     var devotionSubTab by remember { mutableStateOf("quran") } 

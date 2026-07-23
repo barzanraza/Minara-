@@ -97,7 +97,8 @@ fun PrayerTimesTab(
     val listCountries = PrayerTimesCalculator.countries
     val listCities = PrayerTimesCalculator.countries.firstOrNull { it.nameEn == activeCountry }?.cities ?: emptyList()
 
-    val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val themeMode by viewModel.themeMode.collectAsState()
+    val isDark = when(themeMode) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
 
     LazyColumn(
         modifier = Modifier
@@ -342,7 +343,8 @@ fun PrayerTimesTab(
         item {
             var showCalibration by remember { mutableStateOf(false) }
             var showMethodMenu by remember { mutableStateOf(false) }
-            val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val themeMode by viewModel.themeMode.collectAsState()
+    val isDark = when(themeMode) { "dark" -> true; "light" -> false; else -> androidx.compose.foundation.isSystemInDarkTheme() }
 
             Card(
                 modifier = Modifier

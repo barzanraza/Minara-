@@ -79,11 +79,11 @@ fun BiometricLockScreen(
                 .clip(MaterialTheme.shapes.extraLarge)
                 .border(
                     width = 1.dp,
-                    color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0x1FFFFFFF) else Color(0x21000000),
+                    color = if ((androidx.compose.material3.MaterialTheme.colorScheme.background == com.minra.ui.theme.DarkBackground)) Color(0x1FFFFFFF) else Color(0x21000000),
                     shape = MaterialTheme.shapes.extraLarge
                 ),
             colors = CardDefaults.cardColors(
-                containerColor = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0x14FFFFFF) else Color(0xE6FFFFFF)
+                containerColor = if ((androidx.compose.material3.MaterialTheme.colorScheme.background == com.minra.ui.theme.DarkBackground)) Color(0x14FFFFFF) else Color(0xE6FFFFFF)
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
         ) {
@@ -124,10 +124,10 @@ fun BiometricLockScreen(
                         modifier = Modifier
                             .size(100.dp)
                             .clip(CircleShape)
-                            .background(if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0x1FFFFFFF) else Color(0x14000000))
+                            .background(if ((androidx.compose.material3.MaterialTheme.colorScheme.background == com.minra.ui.theme.DarkBackground)) Color(0x1FFFFFFF) else Color(0x14000000))
                             .border(
                                 width = 1.dp,
-                                color = if (androidx.compose.foundation.isSystemInDarkTheme()) Color(0x33FFFFFF) else Color(0x1F000000),
+                                color = if ((androidx.compose.material3.MaterialTheme.colorScheme.background == com.minra.ui.theme.DarkBackground)) Color(0x33FFFFFF) else Color(0x1F000000),
                                 shape = CircleShape
                             ),
                         contentAlignment = Alignment.Center

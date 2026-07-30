@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 
 private val DarkColorScheme = darkColorScheme(
     primary = DarkPrimary,
@@ -31,6 +32,10 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = LightSurfaceVariant,
     onSurfaceVariant = LightOnSurfaceVariant
 )
+
+
+val LocalAppFontFamily = compositionLocalOf { "standard" }
+val LocalAppFontSize = compositionLocalOf { 1f }
 
 @Composable
 fun MyApplicationTheme(

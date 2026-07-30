@@ -38,6 +38,8 @@ class SettingsPreferences(context: Context) {
         private const val KEY_KHATM_VERSE = "key_khatm_bookmark_verse"
         private const val KEY_MEMORIZED_NAMES = "key_memorized_names_set"
         private const val KEY_TASBIH_FEEDBACK = "key_tasbih_feedback_profile"
+        private const val KEY_APP_FONT_SIZE = "key_app_font_size"
+        private const val KEY_APP_FONT_FAMILY = "key_app_font_family"
     }
 
     var selectedLanguage: String
@@ -152,6 +154,14 @@ class SettingsPreferences(context: Context) {
     var memorizedNames: Set<String>
         get() = prefs.getStringSet(KEY_MEMORIZED_NAMES, emptySet()) ?: emptySet()
         set(value) = prefs.edit().putStringSet(KEY_MEMORIZED_NAMES, value).apply()
+
+    var appFontSize: Float
+        get() = prefs.getFloat(KEY_APP_FONT_SIZE, 1f)
+        set(value) = prefs.edit().putFloat(KEY_APP_FONT_SIZE, value).apply()
+
+    var appFontFamily: String
+        get() = prefs.getString(KEY_APP_FONT_FAMILY, "standard") ?: "standard"
+        set(value) = prefs.edit().putString(KEY_APP_FONT_FAMILY, value).apply()
 
     var tasbihFeedbackProfile: String
         get() = prefs.getString(KEY_TASBIH_FEEDBACK, "classic") ?: "classic"

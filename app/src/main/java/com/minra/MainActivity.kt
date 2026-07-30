@@ -54,8 +54,13 @@ class MainActivity : FragmentActivity() {
                 androidx.compose.ui.unit.LayoutDirection.Rtl
             }
 
+            val appFontFamily by viewModel.appFontFamily.collectAsState()
+            val appFontSize by viewModel.appFontSize.collectAsState()
+
             androidx.compose.runtime.CompositionLocalProvider(
-                androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection
+                androidx.compose.ui.platform.LocalLayoutDirection provides layoutDirection,
+                com.minra.ui.theme.LocalAppFontFamily provides appFontFamily,
+                com.minra.ui.theme.LocalAppFontSize provides appFontSize
              ) {
                 MyApplicationTheme(darkTheme = useDarkTheme) {
                     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->

@@ -51,6 +51,12 @@ class AzkarViewModel(application: Application) : AndroidViewModel(application) {
     val selectedAiMood: StateFlow<String> = _selectedAiMood.asStateFlow()
 
     // Prayer configuration states
+    private val _appFontSize = MutableStateFlow(prefs.appFontSize)
+    val appFontSize: StateFlow<Float> = _appFontSize.asStateFlow()
+
+    private val _appFontFamily = MutableStateFlow(prefs.appFontFamily)
+    val appFontFamily: StateFlow<String> = _appFontFamily.asStateFlow()
+
     private val _prayerCountry = MutableStateFlow(prefs.prayerCountry)
     val prayerCountry: StateFlow<String> = _prayerCountry.asStateFlow()
 

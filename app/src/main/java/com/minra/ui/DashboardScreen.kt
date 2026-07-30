@@ -295,12 +295,13 @@ fun HeaderSection(lang: String, appTitle: String, viewModel: AzkarViewModel) {
                     modifier = Modifier.size(24.dp)
                 )
                 Spacer(Modifier.width(8.dp))
+                val fontFamHeader = com.minra.ui.theme.LocalAppFontFamily.current
                 Text(
                     text = appTitle,
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 0.5.sp,
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = if (fontFamHeader == "amiri") FontFamily.Serif else FontFamily.Default,
                         brush = brushColor
                     ),
                     modifier = Modifier.testTag("app_title_text")
@@ -1203,12 +1204,14 @@ fun AzkarCard(
             Spacer(Modifier.height(8.dp))
 
             // Original Arabic text
+            val fontSizeMultiplier = com.minra.ui.theme.LocalAppFontSize.current
+            val fontFam = com.minra.ui.theme.LocalAppFontFamily.current
             Text(
                 text = azkar.textAr,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 20.sp,
-                    lineHeight = 32.sp,
-                    fontFamily = FontFamily.Serif,
+                    fontSize = (20 * fontSizeMultiplier).sp,
+                    lineHeight = (32 * fontSizeMultiplier).sp,
+                    fontFamily = if (fontFam == "amiri") FontFamily.Serif else FontFamily.Default,
                     textDirection = androidx.compose.ui.text.style.TextDirection.Rtl
                 ),
                 modifier = Modifier
@@ -1360,7 +1363,7 @@ fun AzkarCard(
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
-                        if (isCompleted) {
+                        androidx.compose.animation.AnimatedVisibility(visible = isCompleted) {
                             Text(
                                 text = "COMPLETE ✓",
                                 fontSize = 10.sp,
@@ -1446,29 +1449,31 @@ fun AzkarCard(
 
 @Composable
 fun EmptyStateView(message: String) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .testTag("empty_state"),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = Icons.Rounded.MenuBook,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f),
-            modifier = Modifier.size(80.dp)
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f)
-            ),
-            textAlign = TextAlign.Center
-        )
+    androidx.compose.animation.AnimatedVisibility(visible = true, enter = androidx.compose.animation.fadeIn(), exit = androidx.compose.animation.fadeOut()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .testTag("empty_state"),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.MenuBook,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.4f),
+                modifier = Modifier.size(100.dp)
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                ),
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
